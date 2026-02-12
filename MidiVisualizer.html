@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Midi Melody Visualizer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <script src="https://unpkg.com/@tonejs/midi"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: sans-serif;
+        }
+
+        /* Canvasの表示サイズを調整 (内部解像度は高く、表示は画面に合わせる) */
+        canvas {
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 960px;
+            /* 表示上の最大幅 (内部幅の半分で表示するなど) */
+            height: auto;
+        }
+
+        .controls {
+            margin-top: 15px;
+            text-align: center;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        label {
+            font-size: 16px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <p>MIDIファイルをドロップすると解析・再生準備をします</p>
+    <div id="canvas-container"></div>
+    <div class="controls">
+        <button id="playBtn" disabled>再生 (Play)</button>
+        <button id="stopBtn" disabled>停止 (Stop)</button>
+        <label>
+            <input type="checkbox" id="exportCheck"> 録画して保存 (Export Video)
+        </label>
+    </div>
+
+    <script>
+        let sortedNotes = []; // グリッドに割り当てられた音の情報
+        let noteMap = {};     // MIDI番号からグリッド位置(0-7)を引く辞書
+
+        // アニメーション管理用: 各グリッドのアクティブなアニメーションのリスト
+        // gridAnimations[i] = [ { startTime: number }, ... ]
+        let gridAnimations = [];
+
+        let synth; // 音源
+
+        // アニメーションパラメータ (より高速に)
+        const ANIMATION_DURATION = 250; // 白い四角が広がりきるまでの時間 (ms)
+        const BLACK_DELAY = 60;         // 黒い四角が追いかけ始めるまでの遅延 (ms)
+        const TOTAL_DURATION = ANIMATION_DURATION + 200; // アニメーションの生存期間
+
+        // 録画用変数
+        let recorder;
+        let recordingChunks = [];
+        let dest; // AudioDestination
+
+        function setup() {
+            // 解像度を高めに設定 (1920x960)
+            const canvas = createCanvas(1920, 960);
+            canvas.parent('canvas-container');
+            canvas.drop(gotFile);
+
+            // 音源の初期化 (ポリフォニックシンセ)
+            synth = new Tone.PolySynth(Tone.Synth).toDestination();
+
+            // 録画用の音声出力先を作成
+            dest = Tone.context.createMediaStreamDestination();
+            synth.connect(dest);
+
+            // 初期化 - 8つ分 (空の配列)
+            for (let i = 0; i < 8; i++) {
+                gridAnimations[i] = [];
+            }
+
+            // ボタン設定
+            document.getElementById('playBtn').addEventListener('click', async () => {
+                // 録画チェックの状態を確認
+                const isExporting = document.getElementById('exportCheck').checked;
+
+                await Tone.start(); // ブラウザの制限解除
+
+                if (isExporting) {
+                    startRecording();
+                }
+
+                Tone.Transport.start();
+            });
+
+            document.getElementById('stopBtn').addEventListener('click', () => {
+                stopPlayback();
+            });
+
+            // 再生終了時などのハンドリングはTone.Transportのstate監視か、stopボタンで手動停止が基本
+            // ここでは手動停止で録画も止める
+
+            textAlign(CENTER, CENTER);
+            textSize(32); // 解像度アップに伴い文字サイズも調整
+            background(220);
+            text("MIDIファイルをドロップしてください", width / 2, height / 2);
+        }
+
+        function stopPlayback() {
+            Tone.Transport.stop();
+            // 停止時にリセット
+            for (let i = 0; i < 8; i++) {
+                gridAnimations[i] = [];
+            }
+
+            // 録画中なら停止して保存
+            if (recorder && recorder.state === 'recording') {
+                recorder.stop();
+            }
+        }
+
+        function startRecording() {
+            recordingChunks = [];
+
+            // Canvasのストリームを取得 (60fps)
+            const canvasStream = document.querySelector('canvas').captureStream(60);
+            // 音声トラックを追加
+            const audioTrack = dest.stream.getAudioTracks()[0];
+            if (audioTrack) {
+                canvasStream.addTrack(audioTrack);
+            }
+
+            // mimeTypeのサポート確認 (mp4 > webm)
+            let options = { mimeType: 'video/webm;codecs=vp9' };
+            if (MediaRecorder.isTypeSupported('video/mp4')) {
+                options = { mimeType: 'video/mp4' };
+            } else if (MediaRecorder.isTypeSupported('video/webm;codecs=h264')) {
+                options = { mimeType: 'video/webm;codecs=h264' };
+            }
+
+            try {
+                recorder = new MediaRecorder(canvasStream, options);
+            } catch (e) {
+                console.error("MediaRecorder creation failed:", e);
+                alert("録画の初期化に失敗しました。対応していないブラウザの可能性があります。");
+                return;
+            }
+
+            recorder.ondataavailable = (e) => {
+                if (e.data.size > 0) {
+                    recordingChunks.push(e.data);
+                }
+            };
+
+            recorder.onstop = () => {
+                const blob = new Blob(recordingChunks, { type: options.mimeType });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.style.display = 'none';
+                a.href = url;
+
+                // 拡張子の決定
+                let ext = 'webm';
+                if (options.mimeType.includes('mp4')) ext = 'mp4';
+
+                a.download = `midi_visualizer_${Date.now()}.${ext}`;
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    window.URL.revokeObjectURL(url);
+                }, 100);
+
+                alert("録画が完了し、ダウンロードを開始しました。");
+            };
+
+            recorder.start();
+        }
+
+        function draw() {
+            // データがロードされるまでは待機
+            if (sortedNotes.length === 0) return;
+
+            background(0); // 背景は黒
+            rectMode(CENTER); // 中心基準で描画
+
+            const cols = 4;
+            const rows = 2;
+            const cellW = width / cols;
+            const cellH = height / rows;
+            const maxW = cellW - 40; // 最大サイズ (解像度アップに伴い余白も調整)
+            const maxH = cellH - 40;
+
+            for (let i = 0; i < 8; i++) {
+                if (i >= sortedNotes.length) break;
+
+                // --- 座標計算 ---
+                let colIndex = i % cols;
+                let rowIndex = Math.floor(i / cols);
+                let centerX = colIndex * cellW + cellW / 2;
+                let centerY = rowIndex * cellH + cellH / 2;
+
+                // --- 静的な枠線の描画 ---
+                noFill();
+                stroke(80); // 暗めのグレー
+                strokeWeight(2); // 線幅も少し太く
+                rect(centerX, centerY, maxW, maxH);
+
+                // --- 動的な発光 ---
+                // 古いアニメーションを削除
+                let currentTime = millis();
+                gridAnimations[i] = gridAnimations[i].filter(anim => currentTime - anim.startTime < TOTAL_DURATION);
+
+                // 各アニメーションを描画
+                for (let anim of gridAnimations[i]) {
+                    let elapsed = currentTime - anim.startTime;
+
+                    // 1. 白い四角 (外へ広がる)
+                    if (elapsed < ANIMATION_DURATION + 100) {
+                        let ratio = map(elapsed, 0, ANIMATION_DURATION, 0, 1);
+                        ratio = constrain(ratio, 0, 1);
+                        // イージング: cubicOut
+                        ratio = 1 - Math.pow(1 - ratio, 3);
+
+                        let w = maxW * ratio;
+                        let h = maxH * ratio;
+
+                        noStroke();
+                        fill(255);
+                        rect(centerX, centerY, w, h);
+                    }
+
+                    // 2. 黒い四角 (遅れて中から広がり、中央を消すことでリング状に見せる)
+                    if (elapsed > BLACK_DELAY) {
+                        let blackElapsed = elapsed - BLACK_DELAY;
+                        let ratio = map(blackElapsed, 0, ANIMATION_DURATION, 0, 1);
+                        ratio = constrain(ratio, 0, 1);
+                        // イージング: cubicOut
+                        ratio = 1 - Math.pow(1 - ratio, 3);
+
+                        let w = maxW * ratio;
+                        let h = maxH * ratio;
+
+                        noStroke();
+                        fill(0); // 背景と同じ色で上書き
+                        rect(centerX, centerY, w, h);
+                    }
+                }
+            }
+            rectMode(CORNER);
+        }
+
+        // ファイル解析処理
+        async function gotFile(file) {
+            if (file.type === 'audio/midi' || file.subtype === 'mid' || file.name.endsWith('.mid')) {
+
+                // 解析前に一度リセット
+                stopPlayback(); // 停止・リセット
+                Tone.Transport.cancel(); // イベントクリア
+
+                const data = await fetch(file.data).then(r => r.arrayBuffer());
+                const midi = new Midi(data);
+
+                // 1. ノートのユニーク化とソート
+                let allNotesRaw = [];
+                midi.tracks.forEach(track => {
+                    track.notes.forEach(note => {
+                        allNotesRaw.push({ name: note.name, midi: note.midi });
+                    });
+                });
+
+                const uniqueNotes = Array.from(new Map(allNotesRaw.map(n => [n.midi, n])).values());
+                uniqueNotes.sort((a, b) => b.midi - a.midi); // 降順
+
+                // 上位8つを保存
+                sortedNotes = uniqueNotes.slice(0, 8);
+
+                // 2. マッピング辞書の作成
+                noteMap = {};
+                sortedNotes.forEach((note, index) => {
+                    noteMap[note.midi] = index;
+                });
+
+                // 0. 開始時間のオフセット計算
+                let minStartTime = Infinity;
+                midi.tracks.forEach(track => {
+                    track.notes.forEach(note => {
+                        if (note.time < minStartTime) minStartTime = note.time;
+                    });
+                });
+                if (minStartTime === Infinity) minStartTime = 0;
+
+                // 3. 再生スケジュールの登録
+                midi.tracks.forEach(track => {
+                    track.notes.forEach(note => {
+                        // Tone.Transportにイベントを予約
+                        Tone.Transport.schedule((time) => {
+                            // A. 音を鳴らす
+                            synth.triggerAttackRelease(note.name, note.duration, time);
+
+                            // B. 映像をトリガー
+                            let gridIndex = noteMap[note.midi];
+
+                            if (gridIndex !== undefined) {
+                                Tone.Draw.schedule(() => {
+                                    // 新しいアニメーションを開始（リストに追加）
+                                    gridAnimations[gridIndex].push({ startTime: millis() });
+                                }, time);
+                            }
+                        }, note.time - minStartTime);
+                    });
+                });
+
+                // UI更新
+                document.getElementById('playBtn').disabled = false;
+                document.getElementById('stopBtn').disabled = false;
+                alert("読み込み完了！再生ボタンを押してください。");
+
+            } else {
+                alert('MIDIファイル(.mid)をドロップしてください。');
+            }
+        }
+    </script>
+</body>
+
+</html>
