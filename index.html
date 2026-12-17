@@ -719,6 +719,81 @@
         <div class="callout-sage">
           <strong>マルチプレイ時の安全設計：</strong>他人のサーバーに参加しているゲスト側では、ホスト側設定の 2 タブは自動的に閲覧専用になり、誤編集を防ぎます。
         </div>
+
+        <div class="accordion" style="margin-top:18px;">
+          <details>
+            <summary>全設定キー完全リファレンス（全 45 キー：<code>common</code> 35 件 ／ <code>client</code> 10 件）</summary>
+            <div class="acc-body">
+              <p class="muted">すべての機能・修正は <code>config/guntestfix-common.toml</code>（ホスト側）および <code>config/guntestfix-client.toml</code>（各自 PC）で個別に切り替えられます。</p>
+              <h3><code>guntestfix-common.toml</code>（ホスト側・35 件）</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>セクション / 設定キー</th><th>既定値</th><th>内容（日本語）</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>fixSkarrierTotemRecursion</code></td><td><code>true</code></td><td>Skarrier's Mobs の Totem of Repulsion 無限再帰クラッシュを防止</td></tr>
+                    <tr><td><code>fixSkarrierAnnihilationRecursion</code></td><td><code>true</code></td><td>Skarrier's Mobs の Annihilation 無限再帰クラッシュを防止</td></tr>
+                    <tr><td><code>fixSkarrierInvulneriteOreXp</code></td><td><code>true</code></td><td>Invulnerite 鉱石採掘時の手持ち取得ミスを直し経験値を正常ドロップ</td></tr>
+                    <tr><td><code>fixZarithPhysicsLeak</code></td><td><code>true</code></td><td>Zarith <code>PhysicsSpace</code> 破棄時に Jolt ネイティブ物理資源を解放</td></tr>
+                    <tr><td><code>fixTaczTweaksLevelLeak</code></td><td><code>true</code></td><td>ワールド終了時に TACZ Tweaks の <code>ServerLevel</code> 参照を掃除</td></tr>
+                    <tr><td><code>fixMineAllUltimineChain</code></td><td><code>true</code></td><td>FTB Ultimine 実行中は MineAll の連鎖採掘を一時スキップ</td></tr>
+                    <tr><td><code>fixBanditsStateReset</code></td><td><code>true</code></td><td>サーバー停止時に <code>chaoszproject-bandits</code> の静的タイマー・参照を初期化</td></tr>
+                    <tr><td><code>fixDeviceModMessageCap</code></td><td><code>true</code></td><td>Device Mod のメッセンジャー履歴・未読件数に上限を設ける</td></tr>
+                    <tr><td><code>deviceModMaxMessagesPerConversation</code></td><td><code>500</code></td><td>会話ごとの保持メッセージ上限（範囲：10〜100000）</td></tr>
+                    <tr><td><code>deviceModMaxPendingMessages</code></td><td><code>500</code></td><td>宛先ごとの未読メッセージ上限（範囲：10〜100000）</td></tr>
+                    <tr><td><code>fixLc2hSaplingGrowth</code></td><td><code>true</code></td><td>Lost Cities 街中でプレイヤーが植えた苗木・骨粉の成長を許可</td></tr>
+                    <tr><td><code>protectBlocksFromMobGuns</code></td><td><code>true</code></td><td>敵 Mob の TACZ 銃によるブロック破壊・爆発破壊・ガラス粉砕・着火を無効化</td></tr>
+                    <tr><td><code>protectBlocksFromPlayerGuns</code></td><td><code>false</code></td><td>プレイヤーが撃つ TACZ 銃によるブロック破壊等も無効化するか</td></tr>
+                    <tr><td><code>spawnControlTargetPrefixes</code></td><td><code>["tacz_bandits:", "simpleenemymod:", "zombie_extincion:"]</code></td><td>湧き制御・安全地帯・Tier 判定の対象にするエンティティ ID 接頭辞リスト</td></tr>
+                    <tr><td><code>enableRespawnSafeZone</code></td><td><code>true</code></td><td>ベッド・リスポーンアンカー周囲に対象敵が湧かない安全地帯を作る</td></tr>
+                    <tr><td><code>respawnSafeZoneRadius</code></td><td><code>56</code></td><td>安全地帯の半径ブロック数（範囲：0〜512）</td></tr>
+                    <tr><td><code>protectWorldSpawn</code></td><td><code>false</code></td><td>オーバーワールドの初期スポーン地点周囲にも安全地帯を適用するか</td></tr>
+                    <tr><td><code>enableDaySpawnReduction</code></td><td><code>true</code></td><td>日中（<code>dayTime % 24000 &lt; 12000</code>）の対象敵スポーン率を下げる</td></tr>
+                    <tr><td><code>daySpawnMultiplier</code></td><td><code>0.25</code></td><td>日中の対象敵スポーン残存率（0.0〜1.0、既定 25%）</td></tr>
+                    <tr><td><code>taczBanditSpawnMultiplier</code></td><td><code>0.35</code></td><td><code>tacz_bandits</code> の自然湧き残存率（0.0〜1.0、既定 35%）</td></tr>
+                    <tr><td><code>enableProgressionScaling</code></td><td><code>true</code></td><td>最寄りプレイヤーの装備・進捗・銃所持で強敵を段階解禁（Tier 0〜3）</td></tr>
+                    <tr><td><code>progressionCheckRadius</code></td><td><code>112</code></td><td>最寄りプレイヤーを検索する半径ブロック数（範囲：16〜512）</td></tr>
+                    <tr><td><code>enableNearbyHostileCap</code></td><td><code>true</code></td><td>スポーン地点付近の同時対象敵数に上限を設ける</td></tr>
+                    <tr><td><code>nearbyHostileCapRadius</code></td><td><code>96</code></td><td>同時対象敵数を数える半径ブロック数（範囲：16〜256）</td></tr>
+                    <tr><td><code>maxNearbyHostiles</code></td><td><code>9</code></td><td>半径内の同時対象敵数の上限（範囲：1〜100）</td></tr>
+                    <tr><td><code>enableMobCapProtection</code></td><td><code>true</code></td><td>Mod モンスター占有率を抑えバニラ敵の湧き枠を保護（マルチ時は人数に応じ自動緩和）</td></tr>
+                    <tr><td><code>maxModdedMonsterShare</code></td><td><code>0.55</code></td><td>70 体枠に対する Mod モンスター上限比率（0.1〜1.0、既定 55%）</td></tr>
+                    <tr><td><code>moddedMonsterCheckRadius</code></td><td><code>128</code></td><td>Mod モンスター占有率を数える半径ブロック数（範囲：32〜256）</td></tr>
+                    <tr><td><code>clearZombieExtinctionPersistence</code></td><td><code>true</code></td><td>名札なしの <code>zombie_extincion</code> 4 種の永続滞留を解除し遠距離デスポーンを許可</td></tr>
+                    <tr><td><code>fixMineTrapsLoginHttpFreeze</code></td><td><code>true</code></td><td>MineTraps のログイン時同期 HTTP 通信（サポーター確認）をキャンセル</td></tr>
+                    <tr><td><code>fixMoonflowerScentLag</code></td><td><code>true</code></td><td>THEUNDEADREVAMPED の Moonflower 周囲探索（半径 150）を 5 tick 間隔へ間引き</td></tr>
+                    <tr><td><code>fixTranquilityEffectLag</code></td><td><code>true</code></td><td>Skarrier's Mobs の Tranquility 周囲探索（半径 100）を 10 tick 間隔へ間引き</td></tr>
+                    <tr><td><code>fixCaveDwellerFullScan</code></td><td><code>true</code></td><td>Better Cave Dweller の非タイマー tick における全エンティティ走査をスキップ</td></tr>
+                    <tr><td><code>fixSemVillageGarrisonLeak</code></td><td><code>true</code></td><td>SimpleEnemyMod <code>VillageGarrisonHandler</code> の <code>ServerLevel</code> 参照を解放</td></tr>
+                    <tr><td><code>fixEh2ClientTickWaste</code></td><td><code>true</code></td><td>Enhanced Hordes (<code>eh2.0</code>) のクライアント側不要 tick 処理をスキップ</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h3><code>guntestfix-client.toml</code>（クライアント側・10 件）</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>設定キー</th><th>既定値</th><th>内容（日本語）</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><code>fixRagdollifiedNativeLeak</code></td><td><code>true</code></td><td>Ragdollified の <code>JoltWorld</code> 破棄時にネイティブ物理資源・形状キャッシュを解放</td></tr>
+                    <tr><td><code>fixCitadelAnimationThread</code></td><td><code>true</code></td><td>Citadel のアニメーション通信をメインスレッド移行＋型・範囲チェック</td></tr>
+                    <tr><td><code>fixLionfishAnimationThread</code></td><td><code>true</code></td><td>LionfishAPI のアニメーション通信をメインスレッド移行＋型・範囲チェック</td></tr>
+                    <tr><td><code>fixTaczSwitchViewLeak</code></td><td><code>true</code></td><td>TACZ のスコープ視点切替時に古い <code>SecondOrderDynamics</code> を停止</td></tr>
+                    <tr><td><code>fixXaeroPdaScissor</code></td><td><code>true</code></td><td>Xaero アイコン描画時の scissor を <code>RenderSystem</code> 経由で安全に退避・復元</td></tr>
+                    <tr><td><code>enableKeybindPreset</code></td><td><code>true</code></td><td>初回起動時に推奨 25 キー配置を自動適用（<code>/guntestfix keys resume</code> で自動 OFF）</td></tr>
+                    <tr><td><code>appliedKeybindPresetVersion</code></td><td><code>0</code></td><td>適用済みプリセット版の記録（0 に戻すと次回起動時に再適用、範囲：0〜1000）</td></tr>
+                    <tr><td><code>disableOffhandSwapWhileHoldingGun</code></td><td><code>true</code></td><td>TACZ 銃・SBW 銃・<code>superbwarfare:monitor</code> 所持中の <code>F</code> オフハンド切替を抑止（プリセット ON 時のみ）</td></tr>
+                    <tr><td><code>enableAssetFixes</code></td><td><code>true</code></td><td>内蔵アセット修復リソースパックを有効化（起動直前に TOML を直接先読み）</td></tr>
+                    <tr><td><code>fixMCreatorArmorModelCache</code></td><td><code>true</code></td><td>MCreator 製防具 115 種の毎フレーム <code>bakeLayer()</code> をキャッシュ化</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
 
       <!-- Tab 2: キー設定・コマンド -->
@@ -785,11 +860,54 @@
             </tbody>
           </table>
         </div>
+
+        <div class="accordion">
+          <details>
+            <summary>全 25 件のキーコンフィグ変更一覧（<code>KeybindPresetManager</code> 完全対応）</summary>
+            <div class="acc-body">
+              <p class="muted">初回変更前に <code>config/guntestfix-keybind-backup.json</code> と <code>config/guntestfix-options-backup.txt</code> へ 1 度だけ元設定を保存します（すべて単押しキー・新規修飾キー 0 件）。</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr><th>#</th><th>機能名（キー識別子）</th><th>変更後キー</th><th>変更理由</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td>1</td><td>ツールバー保存（<code>key.saveToolbarActivator</code>）</td><td>未割当</td><td>クリエイティブ専用のため <kbd>C</kbd> を伏せへ解放</td></tr>
+                    <tr><td>2</td><td>ツールバー読込（<code>key.loadToolbarActivator</code>）</td><td>未割当</td><td>クリエイティブ専用のため <kbd>X</kbd> をダッシュへ解放</td></tr>
+                    <tr><td>3</td><td>Semi Living Boots ダッシュ（<code>key.skarrier_mobs.semi_living_boots_dash_keybind</code>）</td><td><kbd>X</kbd></td><td>前進 <kbd>W</kbd> での暴発を解消しダッシュ <kbd>X</kbd> に統一</td></tr>
+                    <tr><td>4</td><td>車両降車（<code>key.superbwarfare.dismount</code>）</td><td><kbd>Y</kbd></td><td><kbd>F</kbd>・<kbd>Shift</kbd>・<kbd>Alt</kbd> と完全分離した専用キーで誤降車防止</td></tr>
+                    <tr><td>5</td><td>座席切替（<code>key.superbwarfare.change_seat</code>）</td><td><kbd>H</kbd></td><td>減速 <kbd>Shift</kbd> や銃カスタム <kbd>Z</kbd> との衝突を完全分離</td></tr>
+                    <tr><td>6</td><td>SBW 発射モード切替（<code>key.superbwarfare.fire_mode</code>）</td><td><kbd>G</kbd></td><td>TACZ 射撃モード切替と統一</td></tr>
+                    <tr><td>7</td><td>SBW 武器編集（<code>key.superbwarfare.edit_mode</code>）</td><td><kbd>Z</kbd></td><td>TACZ カスタマイズと統一</td></tr>
+                    <tr><td>8</td><td>SBW インタラクト（<code>key.superbwarfare.interact</code>）</td><td><kbd>F</kbd></td><td>FPS 定番の <kbd>F</kbd> へ統一（銃・モニター所持時はオフハンド切替を抑止）</td></tr>
+                    <tr><td>9</td><td>SBW タクティカルマップ（<code>key.superbwarfare.toggle_tactical_map</code>）</td><td><kbd>N</kbd></td><td><kbd>M</kbd> を全体マップ専有にし隣キー <kbd>N</kbd> へ</td></tr>
+                    <tr><td>10</td><td>乗員降車（<code>key.superbwarfare.unload_passengers</code>）</td><td><kbd>Backspace</kbd></td><td><kbd>U</kbd>（ウェイポイント）との競合解消</td></tr>
+                    <tr><td>11</td><td>牽引解除（<code>key.superbwarfare.disconnect_towing</code>）</td><td><kbd>-</kbd></td><td><kbd>Y</kbd> を降車専用へ解放</td></tr>
+                    <tr><td>12</td><td>TACZ 銃所持インタラクト（<code>key.tacz.interact.desc</code>）</td><td><kbd>F</kbd></td><td>遠い <kbd>O</kbd> から <kbd>F</kbd> へ統一（オフハンド切替自動抑止）</td></tr>
+                    <tr><td>13</td><td>TACZ 武器を眺める（<code>key.tacz.inspect.desc</code>）</td><td><kbd>=</kbd></td><td>鑑賞用のため <kbd>H</kbd> を座席切替へ譲る</td></tr>
+                    <tr><td>14</td><td>ミニマップ設定（<code>gui.xaero_minimap_settings</code>）</td><td><kbd>[</kbd></td><td>低頻度設定を <kbd>]</kbd>（全体マップ設定）と並べて配置</td></tr>
+                    <tr><td>15</td><td>ミニマップ拡大（<code>gui.xaero_enlarge_map</code>）</td><td><kbd>,</kbd></td><td><kbd>M</kbd> のすぐ右隣へ移動し <kbd>Z</kbd> 競合を解消</td></tr>
+                    <tr><td>16</td><td>Curios 装備画面（<code>key.curios.open.desc</code>）</td><td><kbd>I</kbd></td><td><kbd>G</kbd>（射撃モード切替）との競合解消</td></tr>
+                    <tr><td>17</td><td>Mob スポーンデバッグ（<code>key.incontrol.debug_mob</code>）</td><td><kbd>F9</kbd></td><td>デバッグ用を退避し <kbd>I</kbd> を Curios へ解放</td></tr>
+                    <tr><td>18</td><td>部隊指揮メニュー（<code>key.simpleenemymod.commander_menu</code>）</td><td><kbd>.</kbd></td><td><kbd>C</kbd>（伏せる）との競合解消</td></tr>
+                    <tr><td>19</td><td>バックパック連動実行（<code>key.sophisticatedbackpacks.inventory_interaction</code>）</td><td><kbd>;</kbd></td><td><kbd>C</kbd>（伏せる）との競合解消</td></tr>
+                    <tr><td>20</td><td>MineAll ON/OFF（<code>key.mineall.toggle</code>）</td><td><kbd>F7</kbd></td><td><kbd>V</kbd> の戦闘競合・拠点一括破壊の誤爆防止</td></tr>
+                    <tr><td>21</td><td>MineAll ラジアルメニュー（<code>key.mineall.open_gui</code>）</td><td><kbd>F8</kbd></td><td><kbd>K</kbd>（サーマル）との競合解消</td></tr>
+                    <tr><td>22</td><td>矢筒（<code>supplementaries.keybind.quiver</code>）</td><td><kbd>'</kbd></td><td><kbd>V</kbd> との競合解消</td></tr>
+                    <tr><td>23</td><td>死亡履歴（<code>key.corpse.death_history</code>）</td><td><kbd>End</kbd></td><td><kbd>U</kbd>（ウェイポイント）との競合解消</td></tr>
+                    <tr><td>24</td><td>FTB Ultimine（<code>key.ftbultimine</code>）</td><td><kbd>V</kbd></td><td>JIS 半角/全角の IME 誤爆を解消（採掘ツール使用時のみ有効）</td></tr>
+                    <tr><td>25</td><td>L2 範囲採掘切替（<code>key.l2mods.dig</code>）</td><td><kbd>\</kbd></td><td>FTB Ultimine との競合・JIS IME 誤爆を解消</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </details>
+        </div>
       </div>
 
       <!-- Tab 3: 難易度・湧き調整 -->
       <div class="tab-panel" id="tab-balance" role="tabpanel">
-        <p>湧き調整はすべて<strong>新しく湧く敵のみ</strong>に作用するため、チャンク再読み込みで既存の Mob が消えることはありません。経過日数ではなく、<strong>最寄りプレイヤー（半径 112m 以内）の装備と進捗</strong>で段階的に解禁されます。</p>
+        <p>湧き調整はすべて<strong>新しく湧く敵のみ</strong>に作用します（<code>event.loadedFromDisk()</code> でチャンク読込済みの Mob を完全にスキップするため、保存済み Mob や拠点の敵が消えることはありません）。経過日数ではなく、<strong>最寄りプレイヤー（半径 112m 以内）の装備と進捗</strong>で段階的に解禁されます。</p>
 
         <h3>進行度ごとの解禁ライン（Tier 0〜3）</h3>
         <div class="table-wrap">
@@ -831,7 +949,7 @@
               <tr>
                 <td><strong>バニラ敵の湧き枠保護</strong><span class="sub-key"><code>enableMobCapProtection</code> / <code>maxModdedMonsterShare</code></span></td>
                 <td>有効 / <code>55%</code></td>
-                <td>半径 128m 以内の Mod 敵占有率を約 55%（マルチ密集時は人数に応じ自動緩和）に抑え、クリーパーやエンダーマンが絶滅しないようにします。</td>
+                <td>半径 128m 以内の Mod 敵占有率を約 55%（計算式：<code>70 × maxShare × (1 + 0.5 × (周辺人数 - 1))</code> でマルチ密集時は自動緩和）に抑え、クリーパーやエンダーマンが絶滅しないようにします。</td>
               </tr>
               <tr>
                 <td><strong>ゾンビの永続滞留解除</strong><span class="sub-key"><code>clearZombieExtinctionPersistence</code></span></td>
@@ -858,6 +976,31 @@
           <li><strong>食品系</strong>：チーズ（Pasta Delight / Refurbished Furniture）、小麦粉・生地（Create レシピ互換）、海塩。</li>
           <li><strong>金属・鉱石・素材系</strong>：アルミ（<code>#forge:ingots/aluminum</code>）、プラスチック板（Survival Instinct ↔ Superb Warfare）、硫黄、ロープ、各種 Mod 鉱石（一括採掘対応）、<code>doomsday_decoration</code> のツルハシ適正タグ。</li>
         </ul>
+
+        <div class="accordion">
+          <details>
+            <summary>同梱している 41 種タグ ＆ 5 種アセット修正の詳細一覧</summary>
+            <div class="acc-body">
+              <p><strong>1. 同梱データタグ（全 41 JSON：すべて <code>replace: false</code> / <code>required: false</code>）</strong></p>
+              <ul>
+                <li><strong>ブロックタグ（5 件）</strong>：<code>forge:ores</code>（本体＋<code>bostrox</code> / <code>steellium</code> / <code>sulfur</code>）、<code>minecraft:mineable/pickaxe</code>（<code>doomsday_decoration</code> 13 ブロック）。</li>
+                <li><strong>食品アイテムタグ（7 件）</strong>：<code>cheese</code> / <code>cheeses</code> / <code>dough</code> / <code>dough/wheat</code> / <code>flour</code> / <code>flour/wheat</code> / <code>salt</code>。</li>
+                <li><strong>粉・ロープ・板（5 件）</strong>：<code>dusts</code>（本体＋<code>salt</code> / <code>sulfur</code>）、<code>plates/plastic</code>、<code>ropes</code>。</li>
+                <li><strong>インゴット（9 件）</strong>：<code>ingots</code>（本体＋<code>aluminium</code> / <code>aluminum</code> / <code>bostrox</code> / <code>decayerite</code> / <code>deep_alloy</code> / <code>invulnerite</code> / <code>resisteel</code> / <code>steellium</code>）。</li>
+                <li><strong>塊・鉱石・原石・ブロック（15 件）</strong>：<code>nuggets</code>（本体＋<code>invulnerite</code> / <code>steellium</code>）、<code>ores</code>（本体＋<code>bostrox</code> / <code>steellium</code> / <code>sulfur</code>）、<code>raw_materials</code>（本体＋<code>bostrox</code> / <code>steellium</code>）、<code>storage_blocks</code>（本体＋<code>aluminum</code> / <code>bostrox</code> / <code>resisteel</code> / <code>steellium</code>）。</li>
+              </ul>
+              <p><strong>2. 内蔵アセット修復リソースパック（全 5 ファイル＋<code>pack.mcmeta</code>）</strong></p>
+              <p class="muted">起動直前の <code>AddPackFindersEvent</code> 時点で <code>config/guntestfix-client.toml</code> の <code>enableAssetFixes</code> を直接先読みして最優先（TOP）登録します。クライアントのリソースパック画面からも任意に ON/OFF 可能です。</p>
+              <ul>
+                <li><code>assets/bettercombat/lang/ja_jp.json</code>（末尾カンマ構文エラー修正）</li>
+                <li><code>assets/lrtactical/animations/melee/baseball_bat.animation.json</code>（不正 Molang 式 <code>"0-"</code> → <code>0</code>）</li>
+                <li><code>assets/survival_instinct/textures/item/lance_with_machete.png</code>（26×26 → 32×32）</li>
+                <li><code>assets/undead_revamp2/textures/item/sugarcoat.png</code>（491×431 → 512×512）</li>
+                <li><code>assets/undead_revamp2/textures/mob_effect/bcd4cfe5-7792-4979-bcbb-1fbd266b85ef..png</code>（実体 WebP の破損画像を正常 PNG へ置換）</li>
+              </ul>
+            </div>
+          </details>
+        </div>
       </div>
     </section>
 
@@ -902,6 +1045,70 @@
 
         <!-- メモリ・ラグ -->
         <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>MineTraps — ログイン時のメインスレッド HTTP 通信フリーズ防止</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong>プレイヤーログイン時にタイムアウト無しの <code>URL.openStream()</code> が 3 回連続で走るサポーター確認（<code>SupporterRewards</code>）を先頭でキャンセル。<br />
+            <strong>設定キー / 副作用：</strong><code>fixMineTrapsLoginHttpFreeze</code>（既定 <code>true</code>）。MineTraps 作者向けのサポーター報酬チェックのみ停止し、罠アイテムの挙動は変わりません。
+          </div>
+        </details>
+
+        <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>MCreator 製防具 115 種 — 毎フレーム <code>bakeLayer()</code> モデルのキャッシュ化</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong>毎フレーム防具モデルを再生成していた <code>net.mcreator.*</code> 系防具（<code>ForgeHooksClient#getArmorModel</code>）を <code>(Item, EquipmentSlot)</code> ごとにキャッシュし、姿勢（しゃがみ・騎乗・子供）だけ毎フレーム同期。リソース再読込時に自動クリア（<code>EntityModelSetMixin</code>）。<br />
+            <strong>設定キー / 副作用：</strong><code>fixMCreatorArmorModelCache</code>（既定 <code>true</code>）。描画エラー（EMF の大量ログ）と FPS 低下を解消し、見た目への副作用はありません。
+          </div>
+        </details>
+
+        <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>THEUNDEADREVAMPED — Moonflower（半径 150）の毎 tick 探索を 5 tick 間隔へ間引き</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong><code>MoonflowersscentOnEffectActiveTickProcedure</code> が毎 tick 半径 150（約 361 チャンク分）のエンティティ探索を走らせていたため、クライアント側をスキップしサーバー側も 5 tick に 1 回へ間引き。<br />
+            <strong>設定キー / 副作用：</strong><code>fixMoonflowerScentLag</code>（既定 <code>true</code>）。効果の体感差はほぼなく、サーバー負荷を大きく軽減します。
+          </div>
+        </details>
+
+        <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>Skarrier's Mobs — Tranquility（半径 100）の毎 tick 探索を 10 tick 間隔へ間引き</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong><code>TranquilityOnEffectActiveTickProcedure</code> の半径 100（約 169 チャンク分）探索について、クライアント側をスキップしサーバー側を 10 tick（0.5 秒）間隔へ間引き。<br />
+            <strong>設定キー / 副作用：</strong><code>fixTranquilityEffectLag</code>（既定 <code>true</code>）。バフ自体は 40 tick 持続するため切れ目なく機能します。
+          </div>
+        </details>
+
+        <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>Better Cave Dweller — 非タイマー tick の全エンティティ走査をスキップ</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong>騒音タイマー・スポーンタイマーのどちらも発火しない tick では <code>ServerLevel#getAllEntities()</code> の全走査を空リスト返却へ差し替え。<br />
+            <strong>設定キー / 副作用：</strong><code>fixCaveDwellerFullScan</code>（既定 <code>true</code>）。タイマー発火時は通常通り全走査するため、挙動・恐怖演出は変わりません。
+          </div>
+        </details>
+
+        <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>SimpleEnemyMod — <code>VillageGarrisonHandler</code> の <code>ServerLevel</code> 参照リーク解放</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong>ディメンション解放時（<code>LevelEvent.Unload</code>）に該当ワールドの <code>PENDING_GARRISONS</code> / <code>INCOMING_GARRISONS</code> を同期削除し、サーバー停止時に全クリア。<br />
+            <strong>設定キー / 副作用：</strong><code>fixSemVillageGarrisonLeak</code>（既定 <code>true</code>）。動作中ワールドの駐屯処理には影響しません。
+          </div>
+        </details>
+
+        <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>Enhanced Hordes (<code>eh2.0</code>) — クライアント側で無駄に走る 3 種の tick 処理をスキップ</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong>サーバー専用処理である <code>HordeTickProcedure</code> / <code>IntelligentTickProcedure</code> / <code>LeapTickProcedure</code> の <code>LivingTickEvent</code> をクライアント側（<code>isClientSide()</code>）では先頭でキャンセル。<br />
+            <strong>設定キー / 副作用：</strong><code>fixEh2ClientTickWaste</code>（既定 <code>true</code>）。サーバー側挙動は一切変わりません。
+          </div>
+        </details>
+
+        <details data-cat="mem">
+          <summary><span><span class="row-tag">メモリ・ラグ</span>Zombie Extinction — 4 種 Mob の <code>removeWhenFarAway</code> 永続滞留を修正</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong>Devastador / Resonante / RompeMuros / VelociraptorZ は <code>persistenceRequired</code> を消しても独自に <code>removeWhenFarAway</code> で <code>false</code> を返していたため、<code>ZombieExtinctionDespawnMixin</code> で名札なし個体の遠距離デスポーンを許可。<br />
+            <strong>設定キー / 副作用：</strong><code>clearZombieExtinctionPersistence</code>（既定 <code>true</code>）。名札を付けた個体は引き続き保護されます。
+          </div>
+        </details>
+
+        <details data-cat="mem">
           <summary><span><span class="row-tag">メモリ・ラグ</span>Ragdollified ＆ Zarith — ディメンション移動ごとの物理メモリ・スレッドリーク</span></summary>
           <div class="acc-body">
             <strong>症状：</strong>移動や再参加のたびに Jolt 物理エンジンのネイティブメモリ（16MB 以上）とワーカースレッドが解放されず、長時間プレイでメモリ不足になっていました。<br />
@@ -928,7 +1135,8 @@
         <details data-cat="mem">
           <summary><span><span class="row-tag">メモリ・ラグ</span>TACZ Tweaks / chaoszproject-bandits / Device Mod — ワールド跨ぎ参照・履歴肥大化</span></summary>
           <div class="acc-body">
-            <strong>修正：</strong>ワールド終了時に TACZ Tweaks の古い <code>ServerLevel</code> 参照と Bandits の静的タイマー・Mob 参照を掃除。Device Mod のメッセンジャー履歴・未読件数にも上限（既定各 <code>500</code> 件）を設けてセーブ肥大化を防ぎます。
+            <strong>どう変えているか：</strong>ワールド終了時に TACZ Tweaks の古い <code>ServerLevel</code> 参照と Bandits の静的タイマー・Mob 参照を掃除。Device Mod のメッセンジャー履歴・未読件数にも上限（既定各 <code>500</code> 件）を設けてセーブ肥大化を防ぎます。<br />
+            <strong>設定キー：</strong><code>fixTaczTweaksLevelLeak</code> / <code>fixBanditsStateReset</code> / <code>fixDeviceModMessageCap</code>（<code>deviceModMaxMessagesPerConversation</code> / <code>deviceModMaxPendingMessages</code>）。
           </div>
         </details>
 
@@ -936,8 +1144,8 @@
         <details data-cat="visual">
           <summary><span><span class="row-tag">描画・ログ</span>CampChat PDA × Xaero's World Map — 顔アイコン消失・HUD 欠け修正</span></summary>
           <div class="acc-body">
-            <strong>症状：</strong>PDA マップ描画時の scissor 制限で Xaero の顔アイコンが透明化したり、生の GL 復帰で HUD が欠けるリスクがありました。<br />
-            <strong>修正：</strong><code>RenderSystem</code> 経由で安全に scissor を退避・復元する処理へ改良（<code>fixXaeroPdaScissor</code>）。
+            <strong>どう変えているか：</strong>PDA マップ描画時の scissor 制限で Xaero の顔アイコンが透明化したり、生の GL 復帰で HUD が欠けるリスクを、<code>RenderSystem</code> 経由で安全に退避・復元する処理へ改良。なお旧単体 Mod（<code>pdaplayerfix</code>）が入っている場合は <code>GunTestFixMixinPlugin</code> が自動検知して二重注入をスキップします。<br />
+            <strong>設定キー / 副作用：</strong><code>fixXaeroPdaScissor</code>（既定 <code>true</code>）。副作用なし（旧 <code>pda-player-fix-1.0.0.jar</code> は削除推奨）。
           </div>
         </details>
 
@@ -957,7 +1165,16 @@
         <details data-cat="visual">
           <summary><span><span class="row-tag">描画・ログ</span>Skarrier's Mobs — Invulnerite 鉱石から経験値が落ちない不具合</span></summary>
           <div class="acc-body">
-            <strong>修正：</strong>採掘時の手持ち取得ミスを修正し、Invulnerite 鉱石から正常に経験値がドロップするよう改善（<code>fixSkarrierInvulneriteOreXp</code>）。
+            <strong>どう変えているか：</strong>採掘時の手持ち取得ミス（<code>getUseItem()</code> → <code>getMainHandItem()</code>）を修正し、Invulnerite 鉱石から正常に経験値がドロップするよう改善。<br />
+            <strong>設定キー / 副作用：</strong><code>fixSkarrierInvulneriteOreXp</code>（既定 <code>true</code>）。副作用なし。
+          </div>
+        </details>
+
+        <details data-cat="visual">
+          <summary><span><span class="row-tag">描画・ログ</span>未導入 Mod への自動安全スキップ（全 20 種 Mixin 保護）</span></summary>
+          <div class="acc-body">
+            <strong>どう変えているか：</strong>全 20 個の Mixin 設定（<code>mixins.guntestfix.*.json</code>）を <code>required: false</code> にし、<code>GunTestFixMixinPlugin</code> が対象クラス・依存 Mod の存在を事前にチェック。対象 Mod を抜いた環境でも起動クラッシュしません。<br />
+            <strong>設定キー / 副作用：</strong>常時有効（自動保護）。副作用なし。
           </div>
         </details>
 
